@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOURTASTIC | Sistem Kasir Restoran</title>
+
+<style>
+:root {
+  --navy: #1f3a5f;
+  --navy2: #162b47;
+  --orange: #f59e0b;
+  --bg: #f4f6fa;
+  --ink: #182230;
+  --muted: #687386;
+  --line: #e5e9f0;
+  --white: #fff;
+  --green: #16805d;
+  --red: #c0392b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 245px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: var(--navy2);
+  color: #fff;
+  padding: 25px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 10px;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  background: var(--orange);
+  color: #182230;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 20px;
+}
+
+.brand strong {
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.brand small {
+  display: block;
+  color: #b9c6d8;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.nav-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #aab8ca;
+  padding: 0 12px;
+  margin-bottom: 8px;
+}
+
+.nav button {
+  width: 100%;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: #d8e0eb;
+  text-align: left;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 3px 0;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.nav button.active,
+.nav button:hover {
+  background: #29496f;
+  color: #fff;
+}
+
+.nav .ico {
+  width: 22px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.side-foot {
+  margin-top: auto;
+  padding: 13px;
+  color: #b9c6d8;
+  font-size: 11px;
+  line-height: 1.6;
+  border-top: 1px solid #38516f;
+}
+
+main {
+  min-width: 0;
+}
+
+.topbar {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  padding: 18px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+
+.topbar h1 {
+  margin: 4px 0 0;
+  font-size: 22px;
+  color: var(--navy);
+}
+
+.cashier {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff0cf;
+  color: #865400;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.content {
+  padding: 25px 30px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.welcome h2 {
+  font-size: 23px;
+  margin: 0 0 7px;
+}
+
+.welcome p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 13px;
+}
+
+.date {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.stat,
+.panel,
+.quick {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: 0 3px 12px #14213d06;
+}
+
+.stat {
+  padding: 18px;
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #eef3fb;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 25px;
+  margin-top: 13px;
+  color: var(--navy);
+}
+
+.stat small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, .85fr);
+  gap: 18px;
+}
+
+.panel {
+  padding: 20px;
+  min-width: 0;
+  margin-bottom: 18px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 17px;
+}
+
+.panel h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.panel-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.pill {
+  background: #edf7f2;
+  color: var(--green);
+  font-size: 11px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+.btn {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 13px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: .15s;
+}
+
+.btn-primary {
+  background: var(--navy);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #294d79;
+}
+
+.btn-orange {
+  background: var(--orange);
+  color: #2b2414;
+}
+
+.btn-light {
+  background: #edf1f7;
+  color: var(--navy);
+}
+
+.btn-danger {
+  background: #fff0ee;
+  color: var(--red);
+}
+
+.btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.quick {
+  padding: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quick:hover {
+  border-color: #9eafc8;
+  transform: translateY(-1px);
+}
+
+.quick .qico {
+  font-size: 20px;
+  margin-bottom: 9px;
+}
+
+.quick b {
+  display: block;
+  font-size: 12px;
+}
+
+.quick span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  min-width: 450px;
+}
+
+th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  background: #f8f9fc;
+}
+
+td, th {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 8px;
+  background: #edf7f2;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.status.busy {
+  background: #fff3dd;
+  color: #966300;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px 10px;
+  font-size: 12px;
+}
+
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.order-row strong {
+  font-size: 12px;
+}
+
+.order-row small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.money {
+  font-weight: 800;
+  color: var(--navy);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #344054;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  border: 1px solid #d7deea;
+  border-radius: 9px;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 13px;
+  background: #fff;
+  outline: none;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: #6483ad;
+  box-shadow: 0 0 0 3px #1f3a5f14;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 65px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.notice {
+  display: none;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  font-size: 12px;
+}
+
+.notice.show {
+  display: block;
+}
+
+.notice.ok {
+  background: #eaf7f0;
+  color: #126647;
+}
+
+.notice.err {
+  background: #fff0ee;
+  color: #a52e24;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.summary {
+  background: #f7f9fc;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 12px;
+}
+
+.summary-line.total {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 14px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.receipt {
+  font-family: Consolas, monospace;
+  background: #fff;
+  border: 1px dashed #bac4d2;
+  padding: 20px;
+  max-width: 420px;
+  line-height: 1.65;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #10182880;
+  z-index: 5;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-backdrop.show {
+  display: flex;
+}
+
+.modal {
+  background: #fff;
+  width: min(620px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.modal-head h3 {
+  margin: 0;
+}
+
+.close {
+  border: 0;
+  background: #f1f3f7;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  background: #172b46;
+  color: white;
+  padding: 13px 17px;
+  border-radius: 11px;
+  font-size: 12px;
+  box-shadow: 0 8px 30px #0002;
+  display: none;
+  z-index: 10;
+}
+
+.toast.show {
+  display: block;
+}
+
+@media(max-width:1000px) {
+  .layout {
+    grid-template-columns: 78px 1fr;
+  }
+
+  .sidebar {
+    padding: 20px 10px;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .brand > div:last-child,
+  .nav-title,
+  .nav button .label,
+  .side-foot {
+    display: none;
+  }
+
+  .nav button {
+    justify-content: center;
+    padding: 13px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width:650px) {
+  .layout {
+    display: block;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .topbar {
+    padding: 15px 17px;
+  }
+
+  .content {
+    padding: 18px 15px;
+  }
+
+  .welcome {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .stats {
+    gap: 9px;
+  }
+
+  .stat {
+    padding: 13px;
+  }
+
+  .stat strong {
+    font-size: 21px;
+  }
+
+  .actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field.full {
+    grid-column: auto;
+  }
+
+  .cashier span {
+    display: none;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">F</div>
+    <div>
+      <strong>FOURTASTIC</strong>
+      <small>RESTAURANT MANAGEMENT</small>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-title">Menu utama</div>
+
+    <button class="active" data-page="dashboard">
+      <span class="ico">▦</span>
+      <span class="label">Dashboard</span>
+    </button>
+
+    <button data-page="menu">
+      <span class="ico">🍽</span>
+      <span class="label">Daftar Menu</span>
+    </button>
+
+    <button data-page="meja">
+      <span class="ico">▤</span>
+      <span class="label">Meja Restoran</span>
+    </button>
+
+    <button data-page="orders">
+      <span class="ico">🧾</span>
+      <span class="label">Pesanan</span>
+    </button>
+
+    <button data-page="payment">
+      <span class="ico">💳</span>
+      <span class="label">Pembayaran</span>
+    </button>
+
+    <button data-page="all">
+      <span class="ico">☷</span>
+      <span class="label">Semua Data</span>
+    </button>
+  </div>
+
+  <div class="side-foot">
+    FOURTASTIC<br>
+    Sistem Kasir Restoran &amp; F&amp;B<br>
+    Data disimpan selama halaman terbuka.
+  </div>
+</aside>
+
+<main>
+<header class="topbar">
+  <div>
+    <div class="eyebrow">FOURTASTIC / KASIR</div>
+    <h1 id="pageTitle">Dashboard Kasir</h1>
+  </div>
+
+  <div class="cashier">
+    <div class="avatar">K</div>
+    <span>
+      <b>Kasir</b><br>
+      <small style="color:#687386">Pengelola transaksi</small>
+    </span>
+  </div>
+</header>
+
+<div class="content">
+
+<section class="page active" id="page-dashboard">
+  <div class="welcome">
+    <div>
+      <h2>Selamat datang, Kasir 👋</h2>
+      <p>Kelola menu, meja, pesanan, dan transaksi restoran dari satu tempat.</p>
+    </div>
+    <div class="date" id="today"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-top">Total Menu <span class="stat-icon">🍽</span></div>
+      <strong id="statMenu">0</strong>
+      <small>Menu terdaftar</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-top">Meja Tersedia <span class="stat-icon">▤</span></div>
+      <strong id="statTables">0/0</strong>
+      <small>Meja siap digunakan</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-top">Total Pesanan <span class="stat-icon">🧾</span></div>
+      <strong id="statOrders">0</strong>
+      <small>Order tercatat</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-top">Nilai Pesanan <span class="stat-icon">💰</span></div>
+      <strong id="statSales">Rp 0</strong>
+      <small>Nilai total order saat ini</small>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h3>Aksi cepat</h3>
+        <div class="panel-sub">Pilih pekerjaan kasir yang ingin dilakukan.</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="quick" data-modal="menu">
+        <div class="qico">🍽️</div>
+        <b>Registrasi Menu</b>
+        <span>Tambah menu, harga, kategori, dan stok.</span>
+      </button>
+
+      <button class="quick" data-modal="meja">
+        <div class="qico">🪑</div>
+        <b>Registrasi Meja</b>
+        <span>Tambah nomor meja dan kapasitas.</span>
+      </button>
+
+      <button class="quick" data-modal="stock">
+        <div class="qico">📦</div>
+        <b>Tambah Stok</b>
+        <span>Perbarui stok menu yang tersedia.</span>
+      </button>
+
+      <button class="quick" data-modal="openTable">
+        <div class="qico">🧑‍🤝‍🧑</div>
+        <b>Buka Meja</b>
+        <span>Masukkan jumlah tamu dan buat order.</span>
+      </button>
+
+      <button class="quick" data-modal="addOrder">
+        <div class="qico">📝</div>
+        <b>Tambah Pesanan</b>
+        <span>Pilih menu, jumlah, dan catatan.</span>
+      </button>
+
+      <button class="quick" data-page="payment">
+        <div class="qico">💳</div>
+        <b>Proses Pembayaran</b>
+        <span>Hitung pembayaran, kembalian, dan struk.</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Status meja</h3>
+          <div class="panel-sub">Ketersediaan meja restoran.</div>
+        </div>
+        <button class="btn btn-light" data-page="meja">Lihat semua</button>
+      </div>
+      <div id="dashboardTables" class="order-list">
+        <div class="empty">Belum ada meja terdaftar.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Pesanan terbaru</h3>
+          <div class="panel-sub">Order yang tercatat di sistem.</div>
+        </div>
+        <button class="btn btn-light" data-page="orders">Lihat semua</button>
+      </div>
+      <div id="dashboardOrders" class="order-list">
+        <div class="empty">Belum ada pesanan.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-menu">
+  <div class="welcome">
+    <div>
+      <h2>Daftar Menu</h2>
+      <p>Registrasi menu dan pengelolaan stok makanan/minuman.</p>
+    </div>
+    <button class="btn btn-primary" data-modal="menu">＋ Registrasi Menu</button>
+  </div>
+
+  <div class="notice" id="menuNotice"></div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h3>Menu terdaftar</h3>
+        <div class="panel-sub">Nama, kategori, jenis, harga, dan stok menu.</div>
+      </div>
+      <input id="menuSearch" placeholder="Cari menu..."
+        style="max-width:220px;padding:9px;border:1px solid #d7deea;border-radius:9px">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Menu</th>
+            <th>Kategori</th>
+            <th>Jenis</th>
+            <th>Harga</th>
+            <th>Stok</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="menuTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-meja">
+  <div class="welcome">
+    <div>
+      <h2>Meja Restoran</h2>
+      <p>Kelola nomor, kapasitas, dan status meja.</p>
+    </div>
+    <button class="btn btn-primary" data-modal="meja">＋ Registrasi Meja</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h3>Daftar meja</h3>
+        <div class="panel-sub">Meja tersedia dapat dibuka untuk tamu.</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nomor Meja</th>
+            <th>Kapasitas</th>
+            <th>Jumlah Tamu</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="mejaTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-orders">
+  <div class="welcome">
+    <div>
+      <h2>Pesanan</h2>
+      <p>Buka meja, tambah item, dan lihat total pesanan.</p>
+    </div>
+    <button class="btn btn-primary" data-modal="openTable">＋ Buka Meja</button>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Daftar order</h3>
+          <div class="panel-sub">Pilih order untuk melihat detailnya.</div>
+        </div>
+      </div>
+      <div id="ordersList" class="order-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Detail order</h3>
+          <div class="panel-sub" id="detailSubtitle">Pilih salah satu order.</div>
+        </div>
+        <button class="btn btn-orange" id="addItemSelected" disabled>＋ Tambah item</button>
+      </div>
+
+      <div id="orderDetail">
+        <div class="empty">Belum ada order dipilih.</div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" id="paySelected" disabled>Proses pembayaran</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-payment">
+  <div class="welcome">
+    <div>
+      <h2>Pembayaran</h2>
+      <p>Hitung total, masukkan jumlah pembayaran, dan cetak struk.</p>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Proses transaksi</h3>
+          <div class="panel-sub">Pilih order yang akan dibayar.</div>
+        </div>
+      </div>
+
+      <div class="notice" id="paymentNotice"></div>
+
+      <form id="paymentForm">
+        <div class="field">
+          <label>Nomor Order</label>
+          <select id="paymentOrder" required></select>
+        </div>
+
+        <div class="summary" style="margin:15px 0">
+          <div class="summary-line">
+            <span>Meja</span>
+            <b id="paymentTable">-</b>
+          </div>
+          <div class="summary-line">
+            <span>Jumlah item</span>
+            <b id="paymentCount">0</b>
+          </div>
+          <div class="summary-line total">
+            <span>Total tagihan</span>
+            <b id="paymentTotal">Rp 0</b>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Metode pembayaran</label>
+          <select id="paymentMethod" required>
+            <option value="Cash">Cash / Tunai</option>
+            <option value="QRIS">QRIS</option>
+            <option value="Kartu">Kartu</option>
+          </select>
+        </div>
+
+        <div class="field" id="paymentCashField">
+          <label>Jumlah pembayaran (Rp)</label>
+          <input id="paymentAmount" type="number" min="0" step="1"
+            required placeholder="Masukkan jumlah uang">
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Proses &amp; cetak struk</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Bukti transaksi</h3>
+          <div class="panel-sub">Struk ditampilkan setelah pembayaran cukup.</div>
+        </div>
+      </div>
+      <div id="receiptArea">
+        <div class="empty">Belum ada struk transaksi.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-all">
+  <div class="welcome">
+    <div>
+      <h2>Semua Data</h2>
+      <p>Ringkasan seluruh menu, meja, dan order yang tercatat.</p>
+    </div>
+    <button class="btn btn-light" id="refreshAll">↻ Perbarui tampilan</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Daftar menu</h3></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nama</th><th>Kategori</th><th>Jenis</th><th>Harga</th><th>Stok</th></tr>
+        </thead>
+        <tbody id="allMenu"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Daftar meja</h3></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nomor</th><th>Kapasitas</th><th>Tamu</th><th>Status</th></tr>
+        </thead>
+        <tbody id="allMeja"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Daftar order</h3></div>
+    <div id="allOrders" class="order-list"></div>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Form</h3>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <div class="notice" id="modalNotice"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  menu: [],
+  meja: [],
+  orders: [],
+  nextOrder: 1,
+  selectedOrder: null
+};
+
+const rupiah = n =>
+  'Rp ' + Number(n || 0).toLocaleString('id-ID', {
+    maximumFractionDigits: 0
+  });
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+}[c]));
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function notify(el, msg, type = 'ok') {
+  el.className = 'notice show ' + (type === 'err' ? 'err' : 'ok');
+  el.textContent = msg;
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function setPage(name) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.toggle('active', p.id === 'page-' + name);
+  });
+
+  document.querySelectorAll('[data-page]').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === name);
+  });
+
+  const titles = {
+    dashboard: 'Dashboard Kasir',
+    menu: 'Daftar Menu',
+    meja: 'Meja Restoran',
+    orders: 'Pesanan',
+    payment: 'Pembayaran',
+    all: 'Semua Data'
+  };
+
+  document.getElementById('pageTitle').textContent =
+    titles[name] || 'FOURTASTIC';
+
+  render();
+
+  if (name === 'payment') {
+    updatePaymentInfo();
+  }
+}
+
+document.querySelectorAll('[data-page]').forEach(b => {
+  b.addEventListener('click', () => setPage(b.dataset.page));
+});
+
+document.getElementById('today').textContent =
+  new Date().toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+
+document.getElementById('menuSearch').addEventListener('input', renderMenu);
+document.getElementById('closeModal').onclick = closeModal;
+
+document.getElementById('modalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'modalBackdrop') closeModal();
+});
+
+document.querySelectorAll('[data-modal]').forEach(b => {
+  b.addEventListener('click', () => openModal(b.dataset.modal));
+});
+
+function openModal(type) {
+  const title = document.getElementById('modalTitle');
+  const body = document.getElementById('modalBody');
+  const notice = document.getElementById('modalNotice');
+
+  notice.className = 'notice';
+  notice.textContent = '';
+
+  const forms = {
+    menu: [
+      'Registrasi MenuItem',
+      `<form id="formMenu">
+        <div class="form-grid">
+          <div class="field">
+            <label>Nama menu</label>
+            <input name="nama" required>
+          </div>
+          <div class="field">
+            <label>Kategori</label>
+            <input name="kategori" required placeholder="Contoh: Makanan berat">
+          </div>
+          <div class="field">
+            <label>Harga (Rp)</label>
+            <input name="harga" type="number" min="0" step="1" required>
+          </div>
+          <div class="field">
+            <label>Stok awal</label>
+            <input name="stok" type="number" min="0" step="1" required>
+          </div>
+          <div class="field full">
+            <label>Jenis menu</label>
+            <select name="jenis">
+              <option value="Makanan">Makanan</option>
+              <option value="Minuman">Minuman</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-light" onclick="closeModal()">Batal</button>
+          <button class="btn btn-primary">Simpan menu</button>
+        </div>
+      </form>`
+    ],
+
+    meja: [
+      'Registrasi Meja',
+      `<form id="formMeja">
+        <div class="form-grid">
+          <div class="field">
+            <label>Nomor meja</label>
+            <input name="nomor" type="number" min="1" step="1" required>
+          </div>
+          <div class="field">
+            <label>Kapasitas</label>
+            <input name="kapasitas" type="number" min="1" step="1" required>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-light" onclick="closeModal()">Batal</button>
+          <button class="btn btn-primary">Simpan meja</button>
+        </div>
+      </form>`
+    ],
+
+    stock: [
+      'Tambah Stok Menu',
+      `<form id="formStock">
+        <div class="field">
+          <label>Pilih menu</label>
+          <select name="menu" required>${menuOptions()}</select>
+        </div>
+        <div class="field" style="margin-top:13px">
+          <label>Jumlah tambahan stok</label>
+          <input name="jumlah" type="number" min="1" step="1" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-light" onclick="closeModal()">Batal</button>
+          <button class="btn btn-primary">Tambah stok</button>
+        </div>
+      </form>`
+    ],
+
+    openTable: [
+      'Buka Meja',
+      `<form id="formOpenTable">
+        <div class="field">
+          <label>Meja tersedia</label>
+          <select name="meja" required>${tableOptions()}</select>
+        </div>
+        <div class="field" style="margin-top:13px">
+          <label>Jumlah tamu</label>
+          <input name="tamu" type="number" min="1" step="1" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-light" onclick="closeModal()">Batal</button>
+          <button class="btn btn-primary">Buka meja &amp; buat order</button>
+        </div>
+      </form>`
+    ],
+
+    addOrder: [
+      'Tambah Item ke Order',
+      `<form id="formAddOrder">
+        <div class="field">
+          <label>Nomor order</label>
+          <select name="order" required>${orderOptions()}</select>
+        </div>
+        <div class="field" style="margin-top:13px">
+          <label>Menu</label>
+          <select name="menu" required>${menuOptions()}</select>
+        </div>
+        <div class="form-grid" style="margin-top:13px">
+          <div class="field">
+            <label>Jumlah</label>
+            <input name="jumlah" type="number" min="1" step="1" required>
+          </div>
+          <div class="field">
+            <label>Catatan (opsional)</label>
+            <input name="catatan" placeholder="Contoh: tidak pedas">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-light" onclick="closeModal()">Batal</button>
+          <button class="btn btn-primary">Tambah item</button>
+        </div>
+      </form>`
+    ]
+  };
+
+  if (!forms[type]) return;
+
+  title.textContent = forms[type][0];
+  body.innerHTML = forms[type][1];
+  document.getElementById('modalBackdrop').classList.add('show');
+
+  const form = body.querySelector('form');
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+
+    try {
+      const d = Object.fromEntries(new FormData(form).entries());
+
+      if (type === 'menu') {
+        if (state.menu.some(m =>
+          m.nama.toLowerCase() === d.nama.trim().toLowerCase()
+        )) {
+          throw Error('Nama menu sudah terdaftar.');
+        }
+
+        if (+d.harga < 0 || +d.stok < 0) {
+          throw Error('Harga dan stok tidak boleh negatif.');
+        }
+
+        state.menu.push({
+          id: crypto.randomUUID
+            ? crypto.randomUUID()
+            : String(Date.now()),
+          nama: d.nama.trim(),
+          kategori: d.kategori.trim(),
+          harga: +d.harga,
+          stok: +d.stok,
+          jenis: d.jenis
+        });
+
+        toast('Menu berhasil didaftarkan.');
+      }
+
+      if (type === 'meja') {
+        if (state.meja.some(m => m.nomor === +d.nomor)) {
+          throw Error('Nomor meja sudah terdaftar.');
+        }
+
+        state.meja.push({
+          nomor: +d.nomor,
+          kapasitas: +d.kapasitas,
+          status: 'TERSEDIA',
+          tamu: 0
+        });
+
+        toast('Meja berhasil didaftarkan.');
+      }
+
+      if (type === 'stock') {
+        const m = state.menu.find(m => m.id === d.menu);
+
+        if (!m) throw Error('Menu tidak ditemukan.');
+        if (+d.jumlah <= 0) throw Error('Jumlah harus lebih dari nol.');
+
+        m.stok += +d.jumlah;
+        toast('Stok berhasil ditambahkan. Stok sekarang: ' + m.stok);
+      }
+
+      if (type === 'openTable') {
+        const m = state.meja.find(m => m.nomor === +d.meja);
+
+        if (!m) throw Error('Meja tidak ditemukan.');
+
+        if (m.status !== 'TERSEDIA') {
+          throw Error('Meja ' + m.nomor + ' sedang digunakan.');
+        }
+
+        if (+d.tamu <= 0 || +d.tamu > m.kapasitas) {
+          throw Error(
+            'Jumlah tamu harus antara 1 dan ' + m.kapasitas + '.'
+          );
+        }
+
+        m.status = 'TERISI';
+        m.tamu = +d.tamu;
+
+        const o = {
+          id: state.nextOrder++,
+          meja: m.nomor,
+          items: [],
+          paid: false
+        };
+
+        state.orders.push(o);
+        state.selectedOrder = o.id;
+
+        toast('Meja dibuka. Order baru #' + o.id);
+      }
+
+      if (type === 'addOrder') {
+        const o = state.orders.find(o => o.id === +d.order);
+        const m = state.menu.find(m => m.id === d.menu);
+
+        if (!o) throw Error('Order tidak ditemukan.');
+        if (o.paid) throw Error('Order sudah dibayar.');
+        if (!m) throw Error('Menu tidak ditemukan.');
+        if (+d.jumlah <= 0) throw Error('Jumlah harus lebih dari nol.');
+
+        if (+d.jumlah > m.stok) {
+          throw Error('Stok menu tidak mencukupi.');
+        }
+
+        m.stok -= +d.jumlah;
+
+        o.items.push({
+          menuId: m.id,
+          nama: m.nama,
+          harga: m.harga,
+          jumlah: +d.jumlah,
+          catatan: d.catatan.trim()
+        });
+
+        state.selectedOrder = o.id;
+        toast('Item berhasil ditambahkan. Sisa stok: ' + m.stok);
+      }
+
+      closeModal();
+      render();
+
+      if (type === 'addOrder' || type === 'openTable') {
+        setPage('orders');
+      } else if (type === 'menu') {
+        setPage('menu');
+      } else if (type === 'meja') {
+        setPage('meja');
+      }
+
+    } catch (err) {
+      notify(notice, err.message, 'err');
+    }
+  });
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('show');
+}
+
+function menuOptions() {
+  return '<option value="">Pilih menu...</option>' +
+    state.menu.map(m =>
+      `<option value="${esc(m.id)}">
+        ${esc(m.nama)} — ${rupiah(m.harga)} (stok ${m.stok})
+      </option>`
+    ).join('');
+}
+
+function tableOptions() {
+  const a = state.meja.filter(m => m.status === 'TERSEDIA');
+
+  return '<option value="">Pilih meja...</option>' +
+    a.map(m =>
+      `<option value="${m.nomor}">
+        Meja ${m.nomor} — kapasitas ${m.kapasitas}
+      </option>`
+    ).join('');
+}
+
+function orderOptions() {
+  const a = state.orders.filter(o => !o.paid);
+
+  return '<option value="">Pilih order...</option>' +
+    a.map(o =>
+      `<option value="${o.id}">
+        Order #${o.id} — Meja ${o.meja} — ${rupiah(total(o))}
+      </option>`
+    ).join('');
+}
+
+function total(o) {
+  return o.items.reduce((s, i) => s + i.harga * i.jumlah, 0);
+}
+
+function render() {
+  renderStats();
+  renderMenu();
+  renderMeja();
+  renderOrders();
+  renderAll();
+  updatePaymentInfo();
+}
+
+function renderStats() {
+  document.getElementById('statMenu').textContent = state.menu.length;
+
+  const free = state.meja.filter(m => m.status === 'TERSEDIA').length;
+
+  document.getElementById('statTables').textContent =
+    free + '/' + state.meja.length;
+
+  document.getElementById('statOrders').textContent = state.orders.length;
+
+  document.getElementById('statSales').textContent = rupiah(
+    state.orders.reduce((s, o) => s + total(o), 0)
+  );
+}
+
+function renderMenu() {
+  const q = (
+    document.getElementById('menuSearch')?.value || ''
+  ).toLowerCase();
+
+  const arr = state.menu.filter(m =>
+    (m.nama + ' ' + m.kategori + ' ' + m.jenis)
+      .toLowerCase().includes(q)
+  );
+
+  const rows = arr.map(m => `
+    <tr>
+      <td><b>${esc(m.nama)}</b></td>
+      <td>${esc(m.kategori)}</td>
+      <td>${esc(m.jenis)}</td>
+      <td>${rupiah(m.harga)}</td>
+      <td>
+        <span class="pill"
+          style="background:${m.stok === 0 ? '#fff0ee' : '#edf7f2'};
+          color:${m.stok === 0 ? '#c0392b' : '#16805d'}">
+          ${m.stok}
+        </span>
+      </td>
+      <td>
+        <button class="btn btn-light" onclick="quickStock('${esc(m.id)}')">
+          ＋ Stok
+        </button>
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('menuTable').innerHTML =
+    rows || `<tr><td colspan="6" class="empty">
+      Belum ada menu terdaftar.
+    </td></tr>`;
+}
+
+function quickStock(id) {
+  openModal('stock');
+
+  setTimeout(() => {
+    const s = document.querySelector('#formStock select[name="menu"]');
+    if (s) s.value = id;
+  }, 0);
+}
+
+function renderMeja() {
+  const rows = state.meja.map(m => `
+    <tr>
+      <td><b>Meja ${m.nomor}</b></td>
+      <td>${m.kapasitas} orang</td>
+      <td>${m.tamu}</td>
+      <td>
+        <span class="status ${m.status === 'TERISI' ? 'busy' : ''}">
+          ${m.status}
+        </span>
+      </td>
+      <td>
+        ${m.status === 'TERSEDIA'
+          ? `<button class="btn btn-light" onclick="openModal('openTable')">
+               Buka meja
+             </button>`
+          : '—'}
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('mejaTable').innerHTML =
+    rows || `<tr><td colspan="5" class="empty">
+      Belum ada meja terdaftar.
+    </td></tr>`;
+}
+
+function renderOrders() {
+  const list = document.getElementById('ordersList');
+
+  list.innerHTML = state.orders.map(o => `
+    <button class="order-row"
+      style="width:100%;text-align:left;background:${
+        state.selectedOrder === o.id ? '#f0f4fa' : '#fff'
+      };cursor:pointer"
+      onclick="selectOrder(${o.id})">
+
+      <span>
+        <strong>Order #${o.id} · Meja ${o.meja}</strong>
+        <small>
+          ${o.items.length} item · ${o.paid ? 'LUNAS' : 'BELUM DIBAYAR'}
+        </small>
+      </span>
+
+      <span class="money">${rupiah(total(o))}</span>
+    </button>
+  `).join('') ||
+  '<div class="empty">Belum ada order. Buka meja untuk memulai.</div>';
+
+  const o = state.orders.find(x => x.id === state.selectedOrder);
+  const detail = document.getElementById('orderDetail');
+
+  document.getElementById('detailSubtitle').textContent = o
+    ? 'Order #' + o.id + ' · Meja ' + o.meja
+    : 'Pilih salah satu order.';
+
+  document.getElementById('addItemSelected').disabled = !o || o.paid;
+
+  document.getElementById('paySelected').disabled =
+    !o || o.paid || !o.items.length;
+
+  document.getElementById('dashboardTables').innerHTML =
+    state.meja.slice(0, 5).map(m => `
+      <div class="order-row">
+        <span>
+          <strong>Meja ${m.nomor}</strong>
+          <small>Kapasitas ${m.kapasitas} orang</small>
+        </span>
+        <span class="status ${m.status === 'TERISI' ? 'busy' : ''}">
+          ${m.status}
+        </span>
+      </div>
+    `).join('') ||
+    '<div class="empty">Belum ada meja terdaftar.</div>';
+
+  document.getElementById('dashboardOrders').innerHTML =
+    state.orders.slice(-4).reverse().map(o => `
+      <div class="order-row">
+        <span>
+          <strong>Order #${o.id} · Meja ${o.meja}</strong>
+          <small>${o.items.length} item</small>
+        </span>
+        <span class="money">${rupiah(total(o))}</span>
+      </div>
+    `).join('') ||
+    '<div class="empty">Belum ada pesanan.</div>';
+
+  if (!o) {
+    detail.innerHTML = '<div class="empty">Belum ada order dipilih.</div>';
+    return;
+  }
+
+  detail.innerHTML =
+    `<div class="summary-line">
+      <span>Status meja</span>
+      <b>${state.meja.find(m => m.nomor === o.meja)?.status || '-'}</b>
+    </div>` +
+
+    (o.items.map((i, n) => `
+      <div class="order-row">
+        <span>
+          <strong>${n + 1}. ${esc(i.nama)} × ${i.jumlah}</strong>
+          <small>
+            ${i.catatan ? 'Catatan: ' + esc(i.catatan) : 'Tanpa catatan'}
+            · ${rupiah(i.harga)} / item
+          </small>
+        </span>
+        <span class="money">${rupiah(i.harga * i.jumlah)}</span>
+      </div>
+    `).join('') ||
+    '<div class="empty">Belum ada item pesanan.</div>') +
+
+    `<div class="summary-line total">
+      <span>TOTAL</span>
+      <b>${rupiah(total(o))}</b>
+    </div>` +
+
+    (o.paid ? '<div class="pill">TRANSAKSI LUNAS</div>' : '');
+}
+
+function selectOrder(id) {
+  state.selectedOrder = id;
+  renderOrders();
+}
+
+document.getElementById('addItemSelected').onclick = () => {
+  openModal('addOrder');
+
+  setTimeout(() => {
+    const s = document.querySelector('#formAddOrder select[name="order"]');
+    if (s && state.selectedOrder) s.value = state.selectedOrder;
+  }, 0);
+};
+
+document.getElementById('paySelected').onclick = () => {
+  const o = state.orders.find(o => o.id === state.selectedOrder);
+
+  if (o) {
+    setPage('payment');
+    document.getElementById('paymentOrder').value = o.id;
+    updatePaymentInfo();
+  }
+};
+
+function updatePaymentInfo() {
+  const sel = document.getElementById('paymentOrder');
+  if (!sel) return;
+
+  const old = sel.value;
+  sel.innerHTML = orderOptions();
+
+  if ([...sel.options].some(x => x.value === old)) {
+    sel.value = old;
+  }
+
+  const o = state.orders.find(o => o.id === +sel.value);
+
+  document.getElementById('paymentTable').textContent =
+    o ? 'Meja ' + o.meja : '-';
+
+  document.getElementById('paymentCount').textContent =
+    o ? o.items.reduce((s, i) => s + i.jumlah, 0) : '0';
+
+  document.getElementById('paymentTotal').textContent =
+    rupiah(o ? total(o) : 0);
+
+  document.getElementById('paymentAmount').value = '';
+}
+
+function selSafe(id, fn) {
+  const e = document.getElementById(id);
+  if (e) e.addEventListener('change', fn);
+}
+
+selSafe('paymentOrder', () => updatePaymentInfo());
+selSafe('paymentMethod', () => {
+  const cash = document.getElementById('paymentMethod').value === 'Cash';
+  const amount = document.getElementById('paymentAmount');
+  document.getElementById('paymentCashField').style.display = cash ? '' : 'none';
+  amount.required = cash;
+  amount.disabled = !cash;
+  amount.value = '';
+});
+
+document.getElementById('paymentForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const notice = document.getElementById('paymentNotice');
+
+  try {
+    const o = state.orders.find(
+      o => o.id === +document.getElementById('paymentOrder').value
+    );
+
+    if (!o) throw Error('Pilih order terlebih dahulu.');
+    if (o.paid) throw Error('Order sudah dibayar.');
+    if (!o.items.length) throw Error('Order belum memiliki item.');
+
+    const metode = document.getElementById('paymentMethod').value;
+    const bayar = metode === 'Cash' ? +document.getElementById('paymentAmount').value : total(o);
+
+    if (bayar < total(o)) {
+      throw Error(
+        'Pembayaran kurang ' + rupiah(total(o) - bayar) +
+        '. Meja tetap TERISI.'
+      );
+    }
+
+    const kembalian = bayar - total(o);
+    o.paid = true;
+
+    const m = state.meja.find(m => m.nomor === o.meja);
+
+    if (m) {
+      m.status = 'TERSEDIA';
+      m.tamu = 0;
+    }
+
+    const now = new Date().toLocaleString('id-ID');
+
+    document.getElementById('receiptArea').innerHTML = `
+      <div class="receipt" id="receipt"><b>FOURTASTIC RESTO</b>
+================================
+Tanggal : ${esc(now)}
+Order   : #${o.id}
+Meja    : ${o.meja}
+--------------------------------
+${o.items.map(i =>
+  `${esc(i.nama)} x${i.jumlah}
+${rupiah(i.harga)} × ${i.jumlah} = ${rupiah(i.harga * i.jumlah)}${
+    i.catatan ? '\nCatatan: ' + esc(i.catatan) : ''
+  }`
+).join('\n')}
+--------------------------------
+Total   : ${rupiah(total(o))}
+Metode  : ${esc(metode)}
+Bayar   : ${rupiah(bayar)}
+Kembali : ${rupiah(kembalian)}
+================================
+         Terima kasih!
+</div>
+      <button class="btn btn-primary" style="margin-top:12px"
+        onclick="window.print()">Cetak struk</button>
+    `;
+
+    notify(notice, 'Pembayaran berhasil. Meja kembali TERSEDIA.');
+    state.selectedOrder = o.id;
+    render();
+
+  } catch (err) {
+    notify(notice, err.message, 'err');
+  }
+});
+
+function renderAll() {
+  document.getElementById('allMenu').innerHTML =
+    state.menu.map(m => `
+      <tr>
+        <td>${esc(m.nama)}</td>
+        <td>${esc(m.kategori)}</td>
+        <td>${esc(m.jenis)}</td>
+        <td>${rupiah(m.harga)}</td>
+        <td>${m.stok}</td>
+      </tr>
+    `).join('') ||
+    '<tr><td colspan="5" class="empty">Belum ada menu.</td></tr>';
+
+  document.getElementById('allMeja').innerHTML =
+    state.meja.map(m => `
+      <tr>
+        <td>${m.nomor}</td>
+        <td>${m.kapasitas}</td>
+        <td>${m.tamu}</td>
+        <td>
+          <span class="status ${m.status === 'TERISI' ? 'busy' : ''}">
+            ${m.status}
+          </span>
+        </td>
+      </tr>
+    `).join('') ||
+    '<tr><td colspan="4" class="empty">Belum ada meja.</td></tr>';
+
+  document.getElementById('allOrders').innerHTML =
+    state.orders.map(o => `
+      <div class="order-row">
+        <span>
+          <strong>Order #${o.id} · Meja ${o.meja}</strong>
+          <small>
+            ${o.items.length} item · ${o.paid ? 'LUNAS' : 'BELUM DIBAYAR'}
+          </small>
+        </span>
+        <span class="money">${rupiah(total(o))}</span>
+      </div>
+    `).join('') ||
+    '<div class="empty">Belum ada order.</div>';
+}
+
+document.getElementById('refreshAll').onclick = () => {
+  render();
+  toast('Tampilan diperbarui.');
+};
+
+render();
+</script>
+</body>
+</html>
