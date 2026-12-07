@@ -1060,6 +1060,14 @@ tbody tr:last-child td {
         </div>
 
         <div class="field">
+          <label>Jenis pembayaran</label>
+          <select id="billType"><option value="single">Bayar sekaligus</option><option value="split">Split Bill (bagi rata)</option></select>
+        </div>
+        <div id="splitArea" hidden>
+          <div class="field"><label>Jumlah tamu</label><input id="splitCount" type="number" min="2" step="1" value="2"></div>
+          <div id="splitRows"></div>
+        </div>
+        <div class="field" id="singleMethodField">
           <label>Metode pembayaran</label>
           <select id="paymentMethod" required>
             <option value="Cash">Cash / Tunai</option>
@@ -1161,7 +1169,7 @@ const state = {
 
 const rupiah = n =>
   'Rp ' + Number(n || 0).toLocaleString('id-ID', {
-    maximumFractionDigits: 0
+    maximumFractionDigits: 2
   });
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
@@ -1780,6 +1788,7 @@ function updatePaymentInfo() {
     rupiah(o ? total(o) : 0);
 
   document.getElementById('paymentAmount').value = '';
+  refreshSplit();
 }
 
 function selSafe(id, fn) {
@@ -1788,14 +1797,61 @@ function selSafe(id, fn) {
 }
 
 selSafe('paymentOrder', () => updatePaymentInfo());
-selSafe('paymentMethod', () => {
-  const cash = document.getElementById('paymentMethod').value === 'Cash';
+function refreshSplit() {
+  const split = document.getElementById('billType').value === 'split';
+  const o = state.orders.find(o => o.id === +document.getElementById('paymentOrder').value);
+  const meja = o && state.meja.find(m => m.nomor === o.meja);
+  const count = document.getElementById('splitCount');
+  count.max = meja ? meja.tamu : 20;
+  count.disabled = !split;
+  count.required = split;
+  document.getElementById('splitArea').hidden = !split;
+  document.getElementById('singleMethodField').style.display = split ? 'none' : ''; 
+  const method = document.getElementById('paymentMethod');
+  method.disabled = split;
+  const cash = !split && method.value === 'Cash';
   const amount = document.getElementById('paymentAmount');
   document.getElementById('paymentCashField').style.display = cash ? '' : 'none';
   amount.required = cash;
   amount.disabled = !cash;
-  amount.value = '';
-});
+  const rows = document.getElementById('splitRows');
+  rows.innerHTML = '';
+  const n = Number(count.value);
+  if (!split || !Number.isInteger(n) || n < 2 || n > Number(count.max)) return;
+  const cents = Math.round((o ? total(o) : 0) * 100);
+  for (let i = 0; i < n; i++) {
+    const due = (Math.floor(cents / n) + (i < cents % n ? 1 : 0)) / 100;
+    const row = document.createElement('div');
+    row.className = 'summary';
+    row.style.marginBottom = '12px';
+    row.dataset.due = due;
+    row.innerHTML = `<b>Tamu ${i+1} — ${rupiah(due)}</b>
+      <div class="field"><label>Metode pembayaran</label><select class="splitMethod"><option>Cash</option><option>QRIS</option><option>Kartu</option></select></div>
+      <div class="field"><label>Uang diterima (Rp)</label><input class="splitAmount" type="number" min="0" step="0.01" required></div>
+      <div class="summary-line"><span>Kembalian</span><b class="splitChange">Rp 0</b></div><small class="splitStatus"></small>`;
+    const select = row.querySelector('select');
+    const input = row.querySelector('input');
+    function updateGuestPayment() {
+      const cash = select.value === 'Cash';
+      input.disabled = !cash;
+      input.required = cash;
+      input.parentElement.style.display = cash ? '' : 'none';
+      const paid = cash ? Number(input.value) : due;
+      row.querySelector('.splitChange').textContent = rupiah(Math.max(0, paid - due));
+      row.querySelector('.splitStatus').textContent = !o ? 'Pilih order terlebih dahulu.' : cash && input.value === '' ? 'Masukkan nominal pembayaran.' : paid < due ? 'Pembayaran kurang: ' + rupiah(due - paid) : cash ? 'Pembayaran cukup' : 'Pembayaran ' + select.value + ' (simulasi)';
+    }
+    select.addEventListener('change', () => {
+      input.value = '';
+      updateGuestPayment();
+    });
+    input.addEventListener('input', updateGuestPayment);
+    updateGuestPayment();
+    rows.appendChild(row);
+  }
+}
+selSafe('paymentMethod', refreshSplit);
+selSafe('billType', refreshSplit);
+document.getElementById('splitCount').addEventListener('input', refreshSplit);
 
 document.getElementById('paymentForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -1811,17 +1867,36 @@ document.getElementById('paymentForm').addEventListener('submit', e => {
     if (o.paid) throw Error('Order sudah dibayar.');
     if (!o.items.length) throw Error('Order belum memiliki item.');
 
-    const metode = document.getElementById('paymentMethod').value;
-    const bayar = metode === 'Cash' ? +document.getElementById('paymentAmount').value : total(o);
-
-    if (bayar < total(o)) {
-      throw Error(
-        'Pembayaran kurang ' + rupiah(total(o) - bayar) +
-        '. Meja tetap TERISI.'
-      );
+    const split = document.getElementById('billType').value === 'split';
+    let metode = document.getElementById('paymentMethod').value;
+    let bayar = metode === 'Cash' ? +document.getElementById('paymentAmount').value : total(o);
+    let rincian = '';
+    if (split) {
+      const n = Number(document.getElementById('splitCount').value);
+      const meja = state.meja.find(m => m.nomor === o.meja);
+      const rows = [...document.getElementById('splitRows').children];
+      if (!Number.isInteger(n) || n < 2 || !meja || n > meja.tamu || rows.length !== n)
+        throw Error('Jumlah split harus 2 sampai jumlah tamu di meja.');
+      let received = 0;
+      const details = [];
+      rows.forEach((row, i) => {
+        const due = Number(row.dataset.due);
+        const method = row.querySelector('select').value;
+        const input = row.querySelector('input');
+        const paid = method === 'Cash' ? Number(input.value) : due;
+        if (!Number.isFinite(paid) || paid < due || (method === 'Cash' && input.value === ''))
+          throw Error('Pembayaran tamu ' + (i+1) + ' belum cukup. Meja tetap TERISI.');
+        received += Math.round(paid * 100);
+        details.push(`Tamu ${i+1}: ${method}\nTagihan: ${rupiah(due)} | Bayar: ${rupiah(paid)}\nKembali: ${rupiah(paid-due)}`);
+      });
+      bayar = received / 100;
+      metode = 'Split Bill (' + n + ' tamu)';
+      rincian = details.join('\n');
     }
-
-    const kembalian = bayar - total(o);
+    if (!Number.isFinite(bayar) || bayar < total(o)) {
+      throw Error('Pembayaran kurang. Meja tetap TERISI.');
+    }
+    const kembalian = Math.round((bayar - total(o)) * 100) / 100;
     o.paid = true;
 
     const m = state.meja.find(m => m.nomor === o.meja);
@@ -1849,7 +1924,7 @@ ${rupiah(i.harga)} × ${i.jumlah} = ${rupiah(i.harga * i.jumlah)}${
 --------------------------------
 Total   : ${rupiah(total(o))}
 Metode  : ${esc(metode)}
-Bayar   : ${rupiah(bayar)}
+${rincian ? esc(rincian) + "\n" : ""}Bayar   : ${rupiah(bayar)}
 Kembali : ${rupiah(kembalian)}
 ================================
          Terima kasih!
